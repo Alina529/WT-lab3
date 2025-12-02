@@ -91,7 +91,7 @@ async function loadRepos({ append = false, forceRefresh = false } = {}) {
   const cached = !forceRefresh && cache.get(url);
 
   if (!append) { els.repos.innerHTML = ""; showSkeleton(); }
-  setStatus("Загрузка...");
+  setStatus("Загрузка...", "warning");
 
   try {
     let data, source = "";
@@ -110,9 +110,13 @@ async function loadRepos({ append = false, forceRefresh = false } = {}) {
       } else if (response.ok) {
         data = await response.json();
         cache.set(url, response, data);
+        source = "200 OK"; 
       } else throw new Error(`HTTP ${response.status}`);
     }
-    setStatus(source);
+    
+    const statusType = source.includes("200") || source.includes("304") || source.includes("кэша") ? "success" : "warning";
+    setStatus(source, statusType);
+    
     if (!data.items || data.items.length === 0) {
       hasMore = false;
       if (!append) els.repos.innerHTML = "<p class='empty-state'>Ничего не найдено</p>";
@@ -120,11 +124,13 @@ async function loadRepos({ append = false, forceRefresh = false } = {}) {
     }
     renderRepos(data.items, append);
     hasMore = data.items.length === 15;
-    if (source.includes("304") || source.includes("кэша")) setTimeout(() => setStatus(""), 2500);
+    
+    // if (source.includes("304") || source.includes("кэша")) setTimeout(() => setStatus(""), 2500); 
+
   } catch (err) {
     if (err.name !== "AbortError") {
       console.error(err);
-      setStatus(`Ошибка: ${err.message}`);
+      setStatus(`Ошибка: ${err.message}`, "error"); // Установили тип 'error'
       if (!append) els.repos.innerHTML = `<p class='error-state'>${err.message}</p>`;
       hasMore = false;
     }
@@ -156,7 +162,20 @@ function escapeHtml(t) {
 
 function showSkeleton() { els.skeleton.style.display = "grid"; }
 function hideSkeleton() { els.skeleton.style.display = "none"; }
-function setStatus(text) { els.status.textContent = text; }
+
+function setStatus(text, type = '') {
+  els.status.textContent = text;
+  els.status.className = '';
+  if (text) {
+    if (type === 'success') {
+      els.status.classList.add('success-status');
+    } else if (type === 'error') {
+      els.status.classList.add('error-status');
+    } else {
+      els.status.classList.add('warning-status');
+    }
+  }
+}
 
 function debounce(fn, delay) {
   let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), delay); };
