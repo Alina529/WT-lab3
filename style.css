@@ -125,6 +125,32 @@ h1 {
   font-size: 1.1rem;
 }
 
+/* --- Стили для статусов --- */
+#status.success-status {
+  color: var(--success);
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+  background: rgba(35, 134, 54, 0.15); /* Легкий фон */
+  border: 1px solid var(--success);
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+
+#status.error-status {
+  color: var(--error);
+  font-weight: 700;
+  padding: 0.5rem 1rem;
+  background: rgba(248, 81, 73, 0.15);
+  border: 1px solid var(--error);
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+
+#status.warning-status {
+  color: var(--warning);
+}
+/* ------------------------- */
+
 .repos-list {
   display: grid;
   gap: 1.5rem;
